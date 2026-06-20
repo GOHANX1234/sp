@@ -1,0 +1,442 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification for HealthCare Plus
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: articles
+    description: Health tips and articles
+  - name: appointments
+    description: Appointment booking
+  - name: doctors
+    description: Doctor profiles
+  - name: services
+    description: Healthcare services
+  - name: testimonials
+    description: Patient testimonials
+  - name: stats
+    description: Dashboard statistics
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /articles:
+    get:
+      operationId: listArticles
+      tags: [articles]
+      summary: List health articles
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          required: false
+      responses:
+        "200":
+          description: List of articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+    post:
+      operationId: createArticle
+      tags: [articles]
+      summary: Create a health article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+
+  /articles/featured:
+    get:
+      operationId: listFeaturedArticles
+      tags: [articles]
+      summary: List featured/pinned health articles
+      responses:
+        "200":
+          description: Featured articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+
+  /articles/{id}:
+    get:
+      operationId: getArticle
+      tags: [articles]
+      summary: Get article by ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "404":
+          description: Not found
+
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List all appointments
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "400":
+          description: Invalid data
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get appointment by ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update appointment status
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      summary: List all doctors
+      parameters:
+        - in: query
+          name: specialty
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [doctors]
+      summary: Get doctor by ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Doctor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "404":
+          description: Not found
+
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all healthcare services
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  /testimonials:
+    get:
+      operationId: listTestimonials
+      tags: [testimonials]
+      summary: List patient testimonials
+      responses:
+        "200":
+          description: List of testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Get site-wide stats (patients served, doctors, years, etc.)
+      responses:
+        "200":
+          description: Overview statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /health-guide:
+    get:
+      operationId: listHealthGuides
+      tags: [articles]
+      summary: List personal health guide topics
+      responses:
+        "200":
+          description: Health guides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HealthGuide"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Article:
+      type: object
+      required: [id, title, summary, content, category, imageUrl, author, publishedAt, featured, readingMinutes]
+      properties:
+        id:          { type: integer }
+        title:       { type: string }
+        summary:     { type: string }
+        content:     { type: string }
+        category:    { type: string }
+        imageUrl:    { type: string }
+        author:      { type: string }
+        publishedAt: { type: string }
+        featured:    { type: boolean }
+        readingMinutes: { type: integer }
+        tags:
+          type: array
+          items: { type: string }
+
+    ArticleInput:
+      type: object
+      required: [title, summary, content, category, imageUrl, author, readingMinutes]
+      properties:
+        title:       { type: string, minLength: 1 }
+        summary:     { type: string }
+        content:     { type: string }
+        category:    { type: string }
+        imageUrl:    { type: string }
+        author:      { type: string }
+        featured:    { type: boolean }
+        readingMinutes: { type: integer }
+        tags:
+          type: array
+          items: { type: string }
+
+    Appointment:
+      type: object
+      required: [id, patientName, patientEmail, patientPhone, doctorId, serviceId, appointmentDate, appointmentTime, status, createdAt]
+      properties:
+        id:              { type: integer }
+        patientName:     { type: string }
+        patientEmail:    { type: string }
+        patientPhone:    { type: string }
+        patientAge:      { type: ["integer", "null"] }
+        doctorId:        { type: integer }
+        serviceId:       { type: integer }
+        appointmentDate: { type: string }
+        appointmentTime: { type: string }
+        status:          { type: string }
+        notes:           { type: ["string", "null"] }
+        createdAt:       { type: string }
+
+    AppointmentInput:
+      type: object
+      required: [patientName, patientEmail, patientPhone, doctorId, serviceId, appointmentDate, appointmentTime]
+      properties:
+        patientName:     { type: string, minLength: 1 }
+        patientEmail:    { type: string }
+        patientPhone:    { type: string }
+        patientAge:      { type: integer }
+        doctorId:        { type: integer }
+        serviceId:       { type: integer }
+        appointmentDate: { type: string }
+        appointmentTime: { type: string }
+        notes:           { type: string }
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        notes:  { type: string }
+
+    Doctor:
+      type: object
+      required: [id, name, specialty, bio, imageUrl, yearsExperience, rating, availableDays]
+      properties:
+        id:               { type: integer }
+        name:             { type: string }
+        specialty:        { type: string }
+        bio:              { type: string }
+        imageUrl:         { type: string }
+        yearsExperience:  { type: integer }
+        rating:           { type: number }
+        qualifications:
+          type: array
+          items: { type: string }
+        availableDays:
+          type: array
+          items: { type: string }
+
+    Service:
+      type: object
+      required: [id, name, description, icon, duration, category]
+      properties:
+        id:          { type: integer }
+        name:        { type: string }
+        description: { type: string }
+        icon:        { type: string }
+        duration:    { type: integer }
+        category:    { type: string }
+        isPremium:   { type: boolean }
+
+    Testimonial:
+      type: object
+      required: [id, patientName, age, rating, comment, condition, date]
+      properties:
+        id:          { type: integer }
+        patientName: { type: string }
+        age:         { type: integer }
+        rating:      { type: number }
+        comment:     { type: string }
+        condition:   { type: string }
+        date:        { type: string }
+        avatarUrl:   { type: ["string", "null"] }
+
+    StatsOverview:
+      type: object
+      required: [totalPatients, totalDoctors, yearsOfExperience, satisfactionRate, totalAppointments]
+      properties:
+        totalPatients:       { type: integer }
+        totalDoctors:        { type: integer }
+        yearsOfExperience:   { type: integer }
+        satisfactionRate:    { type: number }
+        totalAppointments:   { type: integer }
+
+    HealthGuide:
+      type: object
+      required: [id, title, description, icon, category, tips]
+      properties:
+        id:          { type: integer }
+        title:       { type: string }
+        description: { type: string }
+        icon:        { type: string }
+        category:    { type: string }
+        tips:
+          type: array
+          items: { type: string }
